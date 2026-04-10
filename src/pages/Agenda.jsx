@@ -9,7 +9,6 @@ import {
   btnPrimary,
   btnSecondary 
 } from "../constants/constants";
-import { OSDetalhe } from "./OrdensServico";
 import {
   ChevronLeft, ChevronRight, CalendarDays, List,
   Clock, AlertTriangle, AlertCircle, CheckCircle2, Calendar, PlayCircle, Wrench, Tv, X,
