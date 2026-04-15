@@ -235,7 +235,6 @@ function NovaOS({ onSaved }) {
           .insert(ep);
 
         if (errEtapas) {
-          console.error("Erro no Supabase ao inserir etapas:", errEtapas);
           toast.error(
             "OS Criada, mas falhou ao gerar as etapas: " + errEtapas.message,
           );

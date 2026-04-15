@@ -75,7 +75,7 @@ export default function Relatorios() {
       setOrdens(ordensMapped);
       setHistorico(histData || []);
       setEtapas(etapasData || []);
-    } catch (e) { console.error(e); } finally { setLoading(false); }
+    } catch (_) { /* error handled silently */ } finally { setLoading(false); }
   };
 
   const ordensVisiveis = ordens.filter(o => !buscaExterna || (o.numero_os_externo && o.numero_os_externo.toLowerCase().includes(buscaExterna.toLowerCase())));
