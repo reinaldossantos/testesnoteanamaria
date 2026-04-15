@@ -278,14 +278,28 @@ CREATE POLICY "Authenticated users can insert" ON os_historico FOR INSERT TO aut
 CREATE POLICY "Authenticated users can insert" ON os_itens FOR INSERT TO authenticated WITH CHECK (true);
 CREATE POLICY "Authenticated users can delete" ON os_itens FOR DELETE TO authenticated USING (true);
 
--- Admin-only write policies (gerenciados via service_role ou função customizada)
-CREATE POLICY "Admin can manage" ON cargos FOR ALL TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Admin can manage" ON funcionarios FOR ALL TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Admin can manage" ON usuarios FOR ALL TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Admin can manage" ON formas_pagamento FOR ALL TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Admin can manage" ON tipos_os FOR ALL TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Admin can manage" ON servicos FOR ALL TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Admin can manage" ON etapas_servico FOR ALL TO authenticated USING (true) WITH CHECK (true);
+-- Helper: check if current user is admin
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM usuarios
+    WHERE auth_user_id = auth.uid()
+      AND perfil = 'admin'
+  );
+$$;
+
+-- Admin-only write policies (only users with perfil = 'admin' can manage these tables)
+CREATE POLICY "Admin can manage" ON cargos FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
+CREATE POLICY "Admin can manage" ON funcionarios FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
+CREATE POLICY "Admin can manage" ON usuarios FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
+CREATE POLICY "Admin can manage" ON formas_pagamento FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
+CREATE POLICY "Admin can manage" ON tipos_os FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
+CREATE POLICY "Admin can manage" ON servicos FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
+CREATE POLICY "Admin can manage" ON etapas_servico FOR ALL TO authenticated USING (public.is_admin()) WITH CHECK (public.is_admin());
 
 -- ============================================================
 -- DADOS INICIAIS (SEED)

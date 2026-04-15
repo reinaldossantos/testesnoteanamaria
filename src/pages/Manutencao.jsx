@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
+import { useAuth } from "../contexts/AuthContext";
 import { toast } from "react-hot-toast";
 import {
   ShieldAlert, Trash2, Database, AlertTriangle,
@@ -168,6 +169,7 @@ function OperacaoCard({ op, onExecutar }) {
 
 // ─── PÁGINA PRINCIPAL ─────────────────────────────────────────
 export default function Manutencao() {
+  const { usuario } = useAuth();
   const [contagens, setContagens] = useState({});
   const [loading, setLoading]   = useState(true);
   const [confirmOp, setConfirmOp] = useState(null);
@@ -175,6 +177,19 @@ export default function Manutencao() {
   const [log, setLog] = useState([]);
 
   useEffect(() => { loadContagens(); }, []);
+
+  // Admin-only guard: block non-admin users from accessing maintenance operations
+  if (usuario?.perfil !== "admin") {
+    return (
+      <div style={{ padding: 40, textAlign: "center" }}>
+        <ShieldAlert size={48} color="#DC2626" style={{ marginBottom: 16 }} />
+        <h2 style={{ color: "#991B1B", fontSize: 20, fontWeight: 700 }}>Acesso Restrito</h2>
+        <p style={{ color: "#6B7280", fontSize: 14, marginTop: 8 }}>
+          Esta página é restrita a administradores.
+        </p>
+      </div>
+    );
+  }
 
   const addLog = (msg, tipo = "ok") => {
     const hora = new Date().toLocaleTimeString("pt-BR");
